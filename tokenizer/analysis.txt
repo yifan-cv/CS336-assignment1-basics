@@ -1,5 +1,8 @@
 cd ~/cs336/assignment1-basics
 source .venv/bin/activate
+pytest tests/test_train_bpe.py -v
+
+
 
 1.朴素bpe算法
 数据集：tests/fixtures/corpus.en      Special Token：<|endoftext|>
@@ -27,3 +30,6 @@ ncalls  tottime  percall  cumtime  percall filename:lineno(function)
 目标词表：5000 预分词所用时间：4.5163s     子词合并所用时间：18.7181s      全部耗时统计：23.2355s
 
 
+3.完全高效bpe算法
+数据集：/data/TinyStoriesV2-GPT4-valid.txt      Special Token：<|endoftext|>
+目标词表大小：5000 多进程预分词所用时间：0.6974s 子词合并所用时间：15.4577s 全部耗时统计：16.1612s  16进程 32任务

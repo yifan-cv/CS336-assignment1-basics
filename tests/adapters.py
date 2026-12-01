@@ -591,15 +591,44 @@ def run_train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
+    # 设置进程数量和任务数量
+    process_nums = kwargs.get("process_nums", 16)
+    task_num = kwargs.get("task_num", 32)
+
+    # 初始化词表
     vocabulary, vocab_length = init_vocabulary(special_tokens)
     num_merges = vocab_size - vocab_length
-    
+
     PAT1 = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
-    pretoken, byte_merges = pre_tokenization(input_path, PAT1)
 
-    merges = efficient_merge(pretoken, byte_merges, num_merges)
+    # 文件切分
+    task_split = file_splitting(
+        input_path,
+        task_num,
+        special_tokens
+    )
 
-    vocabulary, vocab_length = update_vocabulary(merges, vocabulary, vocab_length)
+    # 多进程预分词 + Pair频次统计 + 聚合
+    pretoken, byte_merges = processes_pool_construct(
+        input_path,
+        PAT1,
+        special_tokens,
+        task_split,
+        process_nums
+    )
+
+    # 增量合并
+    merges = efficient_merge(
+        pretoken,
+        byte_merges,
+        num_merges
+    )
+
+    # 更新词表
+    vocabulary, vocab_length = update_vocabulary(
+        merges,
+        vocabulary,
+        vocab_length
+    )
 
     return vocabulary, merges
-
