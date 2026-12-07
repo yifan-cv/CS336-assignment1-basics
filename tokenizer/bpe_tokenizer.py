@@ -39,7 +39,7 @@ def pre_tokenization(input_path:str | os.PathLike, regular:str) -> dict[tuple[by
     with open(input_path, "r", encoding="utf-8") as f:
         content = f.read()
         special_tokens_escape = [re.escape(i) for i in special_tokens]
-        contents = re.split("|".join(special_tokens_escape),content)    #"low<|endoftext|>lower" -> ['low','lower']
+        contents = re.split("|".join(special_tokens_escape),content)    #"lower low<|endoftext|>lower" -> ['lower low','lower']
 
         for split_content in contents:
         #将单词转化为字节序列并在全文中统计该序列出现次数

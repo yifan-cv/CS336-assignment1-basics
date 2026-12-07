@@ -254,5 +254,3 @@ def update_vocabulary(merges:list[tuple[bytes,bytes]],
         vocab_length += 1
     return vocabulary, vocab_length
 
-
-    
